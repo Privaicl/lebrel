@@ -29,14 +29,15 @@ La veterinaria solo recibe datos si su clave está configurada. En producción n
 
 ## Derechos ARSOP
 
-Lebrel es un agente de Privai (`src/derechos.ts`). Cada minuto consulta las tareas pendientes de Privai,
-toma las que le corresponden por `node_key`, las ejecuta y entrega el resultado. Privai nunca llama a Lebrel.
-Sin `PRIVAI_AGENT_KEY` no hace nada. La persona se identifica por su correo.
+Lebrel es un Worker de Privai (`src/derechos.ts`). Cada minuto consulta las tareas pendientes en
+`https://derechos.privai.cl`, toma las que le corresponden por la clave técnica del paso, las ejecuta y
+entrega el resultado. Privai nunca llama a Lebrel. Sin `PRIVAI_AGENT_KEY` no hace nada. La persona se
+identifica por su correo.
 
-| `node_key` | Acción | Qué hace |
-|---|---|---|
-| `lebrel_recopilar` | acceso (`collect`) | Entrega todas las reservas de la persona |
-| `lebrel_eliminar` | supresión (`delete`) | Avisa a la veterinaria si recibió datos y borra las reservas |
+| Paso en Privai | Clave técnica | Flujo | Qué hace |
+|---|---|---|---|
+| Lebrel recopilar | `lebrel_recopilar` | Acceso | Entrega todas las reservas de la persona |
+| Lebrel eliminar | `lebrel_eliminar` | Supresión | Avisa a la veterinaria si recibió datos y borra las reservas |
 
 La supresión es en cascada: las reservas que se compartieron con la veterinaria (guardería) se borran
 primero allá. Si la veterinaria no confirma (o falta su clave y no se le puede avisar), la tarea queda
@@ -46,9 +47,11 @@ La analítica del sitio queda fuera: las visitas solo tienen el identificador de
 
 Las personas ejercen sus derechos en el centro de privacidad: https://privacidad.lebrel.cl.
 
-**Importante:** los bloques "Agente" de los workflows de Privai deben usar estas `node_key`
-(`lebrel_recopilar` y `lebrel_eliminar`). Hay que actualizarlas en los workflows, porque si no coinciden
-el agente no toma ninguna tarea.
+**Importante:** los pasos "Worker" de los flujos de Privai deben tener esas claves técnicas (salen solas
+al ponerles esos nombres). Si no coinciden, Lebrel no toma ninguna tarea.
+
+Para conectarlo: en Privai, Integraciones > Workers > Nuevo worker, y guardar su clave en el secreto
+`PRIVAI_AGENT_KEY` del Worker `lebrel`.
 
 ## Cómo probarlo
 

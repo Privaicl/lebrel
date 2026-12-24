@@ -20,11 +20,11 @@
   ],
   "vars": {
     "ALLOWED_ORIGINS": "https://lebrel.cl,https://www.lebrel.cl,https://lebrel.privai-demo.workers.dev,http://localhost:8787",
-    "PRIVAI_API_URL": "https://api.privai.cl"
+    "PRIVAI_API_URL": "https://derechos.privai.cl"
   },
   "triggers": {
     // A diario, de madrugada en Chile (07:00 UTC): purga de datos vencidos, ver src/retention.ts.
-    // Cada minuto: el agente de derechos ARSOP consulta sus tareas en Privai, ver src/derechos.ts.
+    // Cada minuto: el Worker de derechos ARSOP consulta sus tareas en Privai, ver src/derechos.ts.
     "crons": ["0 7 * * *", "* * * * *"]
   },
   "routes": [
