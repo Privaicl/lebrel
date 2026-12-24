@@ -27,31 +27,31 @@ function stubFetch(status: number) {
   return { calls, impl }
 }
 
-// Simula la API de agentes de Privai: entrega `tareas` y anota cada llamada con su body.
+// Simula la API de Workers de Privai: entrega `tareas` y anota cada llamada con su body.
 function stubPrivai(tareas: Partial<Tarea>[], pickUp = 200) {
   const calls: { method: string; path: string; auth: string | null; body: unknown }[] = []
   const impl = (async (url: string, init: RequestInit) => {
-    const path = new URL(url).pathname.replace('/api/dsar/agent', '')
+    const path = new URL(url).pathname
     calls.push({
       method: String(init.method),
       path,
       auth: new Headers(init.headers).get('authorization'),
       body: init.body ? JSON.parse(String(init.body)) : undefined,
     })
-    if (path === '/tasks') return Response.json({ items: tareas })
+    if (path === '/worker/tasks') return Response.json({ tasks: tareas })
     if (path.endsWith('/pick-up')) return new Response(null, { status: pickUp })
     return new Response(null, { status: 200 })
   }) as unknown as typeof fetch
   return { calls, impl }
 }
 
-const conAgente = { ...env, PRIVAI_API_URL: 'https://api.privai.test', PRIVAI_AGENT_KEY: 'agent_k' } as Env
+const conAgente = { ...env, PRIVAI_API_URL: 'https://derechos.privai.test', PRIVAI_AGENT_KEY: 'worker_k' } as Env
 const conVeterinaria = { ...env, VETERINARIA_API_KEY: 'c' } as Env
 const tarea = (t: Partial<Tarea>): Tarea => ({
   id: 't1',
-  action: 'collect',
-  node_key: 'lebrel_recopilar',
-  requester_email: 'jose@correo.example',
+  step: 'lebrel_recopilar',
+  request: { id: 'r1', type: 'access' },
+  data: { email: 'jose@correo.example' },
   ...t,
 })
 
@@ -90,7 +90,7 @@ describe('derechos: acceso', () => {
 
   it('a collect task hands Privai one record per row, tagged with its table', async () => {
     await insertReserva('s1', 'jose@correo.example')
-    const entrega = await ejecutar(tarea({ requester_email: ' JOSE@correo.example' }), env as Env)
+    const entrega = await ejecutar(tarea({ data: { email: ' JOSE@correo.example' } }), env as Env)
     expect(entrega.ruta).toBe('complete')
     const { records } = (entrega.body as { result: { records: Record<string, unknown>[] } }).result
     expect(records).toHaveLength(1)
@@ -109,10 +109,15 @@ describe('derechos: supresión', () => {
     await insertReserva('s2', 'jose@correo.example')
     await insertReserva('otro', 'otra@correo.example')
 
-    const entrega = await ejecutar(tarea({ action: 'delete', node_key: 'lebrel_eliminar' }), env as Env)
+    const entrega = await ejecutar(tarea({ step: 'lebrel_eliminar', request: { id: 'r1', type: 'deletion' } }), env as Env)
     expect(entrega).toEqual({
       ruta: 'complete',
-      body: { result: { records: [] }, evidence: { borrados: { reservas: 2 }, terceros: { veterinaria: [] } } },
+      body: {
+        evidence: {
+          permanent: true,
+          text: 'Reservas eliminadas en Lebrel: 2. Eliminaciones confirmadas por la veterinaria: 0.',
+        },
+      },
     })
     expect(await count()).toBe(1)
   })
@@ -154,12 +159,11 @@ describe('derechos: supresión', () => {
   it('keeps everything and fails the task when the vet fails, so it goes to review', async () => {
     await insertReserva('s1', 'jose@correo.example', '2026-10-25T00:01:00.000Z')
     const entrega = await ejecutar(
-      tarea({ action: 'delete', node_key: 'lebrel_eliminar' }),
+      tarea({ step: 'lebrel_eliminar', request: { id: 'r1', type: 'deletion' } }),
       conVeterinaria,
       stubFetch(500).impl,
     )
-    expect(entrega.ruta).toBe('fail')
-    expect((entrega.body as { error: string }).error).toBe('La veterinaria no confirmó el borrado; no se borró nada en Lebrel.')
+    expect(entrega).toEqual({ ruta: 'fail', body: { reason: 'Unavailable' } })
     expect(await count()).toBe(1)
   })
   it('fails without deleting when a shared booking cannot be deleted at the vet because its key is missing', async () => {
@@ -174,8 +178,8 @@ describe('derechos: supresión', () => {
   })
 })
 
-describe('agente de Privai', () => {
-  it('does nothing without the agent key', async () => {
+describe('Worker de Privai', () => {
+  it('does nothing without the Worker key', async () => {
     const p = stubPrivai([tarea({})])
     await atenderPrivai({ ...conAgente, PRIVAI_AGENT_KEY: undefined }, p.impl)
     expect(p.calls).toEqual([])
@@ -183,35 +187,37 @@ describe('agente de Privai', () => {
 
   it('heartbeats, polls, takes its own task and completes it', async () => {
     await insertReserva('s1', 'jose@correo.example')
-    const p = stubPrivai([tarea({ id: 'mia' }), tarea({ id: 'ajena', node_key: 'crm_recopilar' })])
+    const p = stubPrivai([tarea({ id: 'mia' }), tarea({ id: 'ajena', step: 'crm_recopilar' })])
 
     await atenderPrivai(conAgente, p.impl)
     expect(p.calls.map((c) => `${c.method} ${c.path}`)).toEqual([
-      'POST /heartbeat',
-      'GET /tasks',
-      'POST /tasks/mia/pick-up',
-      'POST /tasks/mia/complete',
+      'POST /worker/heartbeat',
+      'GET /worker/tasks',
+      'POST /worker/tasks/mia/pick-up',
+      'POST /worker/tasks/mia/complete',
     ])
-    expect(p.calls.every((c) => c.auth === 'Bearer agent_k')).toBe(true)
+    expect(p.calls.every((c) => c.auth === 'Bearer worker_k')).toBe(true)
     const complete = p.calls[3].body as { result: { records: { id: string }[] } }
     expect(complete.result.records.map((r) => r.id)).toEqual(['s1'])
   })
 
-  it('skips a task another run already took', async () => {
+  it('skips a task another Worker already took', async () => {
     const p = stubPrivai([tarea({ id: 'mia' })], 409)
     await atenderPrivai(conAgente, p.impl)
-    expect(p.calls.map((c) => c.path)).toEqual(['/heartbeat', '/tasks', '/tasks/mia/pick-up'])
+    expect(p.calls.map((c) => c.path)).toEqual(['/worker/heartbeat', '/worker/tasks', '/worker/tasks/mia/pick-up'])
   })
 
-  it('fails tasks it cannot do instead of letting them expire', async () => {
+  it('fails tasks it cannot do instead of letting them expire, and never deletes outside a deletion request', async () => {
+    await insertReserva('s1', 'jose@correo.example')
     const p = stubPrivai([
-      tarea({ id: 'rect', action: 'rectify' }),
-      tarea({ id: 'sin-correo', requester_email: 'nope' }),
+      tarea({ id: 'otro-flujo', step: 'lebrel_eliminar', request: { id: 'r1', type: 'access' } }),
+      tarea({ id: 'sin-correo', data: { email: 'nope' } }),
     ])
     await atenderPrivai(conAgente, p.impl)
     const fails = p.calls.filter((c) => c.path.endsWith('/fail'))
-    expect(fails.map((c) => c.path)).toEqual(['/tasks/rect/fail', '/tasks/sin-correo/fail'])
-    expect((fails[0].body as { error: string }).error).toMatch(/rectify/)
+    expect(fails.map((c) => c.path)).toEqual(['/worker/tasks/otro-flujo/fail', '/worker/tasks/sin-correo/fail'])
+    expect(fails.map((c) => c.body)).toEqual([{ reason: 'InvalidTask' }, { reason: 'InvalidTask' }])
+    expect(await count()).toBe(1)
   })
 
   it('stops quietly when Privai answers without a task list', async () => {
