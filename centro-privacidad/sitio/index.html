@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Centro de privacidad · Lebrel</title>
+    <meta name="description" content="Revisa qué datos guarda Lebrel, elige tus cookies y pide una copia, una corrección o la eliminación de tus datos." />
+    <link rel="icon" href="img/icono.png" />
+    <link rel="stylesheet" href="fonts/lebrel.css" />
+    <link rel="stylesheet" href="center.css" />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <div class="pc-shell">
+      <header class="lb-nav">
+        <a class="lb-marca" href="https://lebrel.cl/">Lebrel</a>
+        <nav class="lb-nav-links" aria-label="Principal">
+          <a href="#">Centro de privacidad</a>
+          <a class="lb-volver" href="https://lebrel.cl/">Volver a lebrel.cl</a>
+        </nav>
+      </header>
+      <main class="pc-shell-main">
+        <div class="pc-shell-content">
+          <section class="lb-inicio">
+            <div class="lb-portada">
+              <h1>Lo que guardamos de ti <em>y de tu perro.</em></h1>
+              <p class="lb-lede">Para bañarlo, cortarle el pelo o cuidarlo durante el día te pedimos algunos datos. Aquí puedes ver cuáles son, pedir una copia, corregirlos o solicitar que los borremos.</p>
+              <p class="lb-contacto">¿Tienes dudas? Escríbenos a <a href="mailto:hola@lebrel.cl">hola@lebrel.cl</a></p>
+            </div>
+            <div class="lb-foto">
+              <img src="img/borzoi.avif" alt="Borzoi de pelo blanco y gris, recién cepillado, mirando hacia un lado" width="720" height="720" />
+            </div>
+            <nav class="lb-opciones" aria-label="Qué puedes hacer aquí">
+              <a href="#dsar"><strong>Ejerce tus derechos</strong><span>Pide una copia de tus datos, corrígelos o solicita que los borremos.</span></a>
+              <a href="#cookies"><strong>Preferencias de cookies</strong><span>Elige qué cookies podemos usar. Puedes cambiarlo cuando quieras.</span></a>
+              <a href="#policy"><strong>Aviso de privacidad</strong><span>Qué datos usamos, para qué y por cuánto tiempo.</span></a>
+              <a href="#mis-consentimientos"><strong>Mis consentimientos</strong><span>Revisa o retira los permisos que nos diste.</span></a>
+            </nav>
+          </section>
+          <privai-aviso></privai-aviso>
+          <privai-cookies></privai-cookies>
+          <privai-derechos></privai-derechos>
+          <privai-mis-consentimientos></privai-mis-consentimientos>
+        </div>
+      </main>
+      <footer class="lb-pie">
+        <p><span class="lb-marca">Lebrel</span> <span>Peluquería Canina Lebrel SpA</span> <span class="lb-ficticio">Sitio ficticio de demostración: no ingreses datos reales.</span></p>
+        <privai-powered-by></privai-powered-by>
+        <p class="lb-creditos">Foto: <a href="https://commons.wikimedia.org/wiki/File:Kobold_(my_first_Explore_photo)_-_Flickr_-_Ferlinka_Borzoi_(Deb_West).jpg">«Kobold», Deb West</a>, CC BY 2.0, recortada.</p>
+      </footer>
+    </div>
+  </body>
+</html>
