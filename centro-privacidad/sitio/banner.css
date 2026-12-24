@@ -1,0 +1,19 @@
+/* El banner de cookies en lebrel.cl. Usa las letras que el sitio ya carga. */
+#cc-main {
+  --pc-heading-font: "Schibsted Grotesk", system-ui, sans-serif;
+  --cc-font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  --cc-bg: #fbf9fe;
+  --cc-primary-color: #211a3a;
+  --cc-secondary-color: #5f5779;
+  --cc-btn-primary-bg: #211a3a;
+  --cc-btn-primary-color: #f2eff8;
+  --cc-btn-primary-border-color: #211a3a;
+  --cc-btn-primary-hover-bg: #6236c9;
+  --cc-btn-secondary-bg: #e6e0f2;
+  --cc-btn-secondary-color: #211a3a;
+  --cc-btn-border-radius: 999px;
+  --cc-modal-border-radius: 20px;
+}
+#cc-main .cm__title, #cc-main .pm__title { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 26px; line-height: 1.15; }
+.pc-info-widget { --pc-heading-font: "Schibsted Grotesk", system-ui, sans-serif; --cc-bg: #fbf9fe; --cc-primary-color: #211a3a; --cc-font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+[data-privai-center-launcher] { background: #211a3a !important; color: #f2eff8 !important; }

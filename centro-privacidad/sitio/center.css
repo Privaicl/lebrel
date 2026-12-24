@@ -1,0 +1,3517 @@
+/* Reset default margin so the shell's cream background reaches the viewport
+   edges (otherwise the body's 8px margin leaks white around the page). */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Do NOT reserve a scrollbar gutter. A reserved gutter (scrollbar-gutter: stable)
+   is a fixed viewport-edge column painted only by <body>, as one flat colour
+   top-to-bottom, so it cuts ANY full-bleed band whose fill differs from the page
+   background — the header divider/shadow, a coloured/dark footer, a hero band —
+   leaving a pale strip down the right edge in real browsers. It is invisible in
+   headless/PNG capture (the gutter isn't painted without a real scrollbar), so
+   visual tests never catch it. Keep the default `auto` for EVERY skin so those
+   bands reach the true viewport edge. Accepted cost: a ~scrollbar-width horizontal
+   centring shift between short (no scrollbar) and long (scrollbar) views — that is
+   preferred over cutting brand bands, and applies uniformly to all templates. */
+html {
+  scrollbar-gutter: auto;
+}
+
+body {
+  background: oklch(0.97 0.01 75);
+}
+
+/*
+ * Privai Privacy Center — Brand Theme
+ * Overrides orestbida/cookieconsent defaults with Privai's design system.
+ * Palette: warm cream + teal accent (OKLCH-based).
+ * Typography: Bricolage Grotesque (display) + Source Serif 4 (body).
+ * Layout: floating card at bottom-right, compact and editorial.
+ */
+
+/* Declared on :where(:root, :host) so these tokens reach the center in BOTH
+   scopes from one source: the document root on the hosted SPA page (where the
+   .pc-toast — appended to <body>, outside #cc-main — inherits them, and where
+   applyTheme() writes tenant overrides to documentElement) AND the shadow host
+   when the center is mounted as the privacy-center-widget modal. :where() keeps
+   zero specificity so tenant/inline overrides still win — and it removes the
+   need for the consumer to string-rewrite `:root`→`:host` at runtime. */
+:where(:root, :host) {
+  /* ── Typography ── */
+  --pc-heading-font: 'Bricolage Grotesque', system-ui, sans-serif;
+  --cc-font-family: 'Source Serif 4', 'Georgia', serif;
+
+  /* ── Surfaces ── */
+  --cc-bg: oklch(0.98 0.008 75);
+  --cc-overlay-bg: oklch(0.18 0.02 55 / 0.55);
+
+  /* ── Text ── */
+  --cc-primary-color: oklch(0.18 0.02 55);
+  /* Derived from primary+bg so dark/light tenant palettes stay readable.
+     The wizard's secondaryTextColor field overrides this inline via applyTheme(). */
+  --cc-secondary-color: color-mix(in oklch, var(--cc-primary-color) 65%, var(--cc-bg));
+
+  /* ── Primary Button (both Aceptar todas AND Rechazar todas — equal teal hierarchy) ── */
+  --cc-btn-primary-bg: oklch(0.47 0.11 172);
+  --cc-btn-primary-color: oklch(0.98 0.005 172);
+  --cc-btn-primary-hover-bg: oklch(0.40 0.11 172);
+  --cc-btn-primary-border-color: oklch(0.47 0.11 172);
+
+  /* ── Secondary Button (Ajustar preferencias) — text link style ── */
+  --cc-btn-secondary-bg: transparent;
+  --cc-btn-secondary-color: color-mix(in oklch, var(--cc-primary-color) 65%, var(--cc-bg));
+  --cc-btn-secondary-hover-bg: transparent;
+  --cc-btn-secondary-border-color: color-mix(in oklch, var(--cc-primary-color) 15%, var(--cc-bg));
+
+  /* ── Toggles ── */
+  --cc-toggle-on-bg: oklch(0.47 0.11 172);
+  --cc-toggle-off-bg: oklch(0.90 0.01 70);
+  --cc-toggle-on-knob-bg: oklch(0.98 0.005 172);
+  --cc-toggle-off-knob-bg: oklch(0.97 0.01 75);
+  --cc-toggle-readonly-bg: oklch(0.47 0.11 172);
+  --cc-toggle-readonly-knob-bg: oklch(0.98 0.005 172);
+
+  /* ── Borders & Separators ── */
+  --cc-separator-border-color: color-mix(in oklch, var(--cc-primary-color) 15%, var(--cc-bg));
+  --cc-footer-border-color: color-mix(in oklch, var(--cc-primary-color) 15%, var(--cc-bg));
+  /* Category block lifted from bg by 0.07 (same math as shell card-bg). */
+  --cc-cookie-category-block-bg: oklch(from var(--cc-bg) calc(l + 0.07) c h);
+
+  /* ── Card margin from viewport edge ── */
+  --cc-modal-margin: 20px;
+
+  /* ── Shape ── */
+  --cc-modal-border-radius: 14px;
+  --cc-btn-border-radius: 8px;
+  --cc-modal-transition-duration: 0.3s;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Floating card: the banner itself                              */
+/* ────────────────────────────────────────────────────────────── */
+
+#cc-main .cm {
+  border: 1px solid var(--cc-separator-border-color);
+  box-shadow:
+    0 1px 2px oklch(0.18 0.02 55 / 0.06),
+    0 24px 48px -12px oklch(0.18 0.02 55 / 0.22);
+  max-width: 384px;
+}
+
+/* Tighten internal padding */
+#cc-main .cm__texts {
+  padding: 22.4px 0 4.8px;
+}
+
+#cc-main .cm__title,
+#cc-main .cm__desc {
+  padding: 0 24px;
+}
+
+#cc-main .cm__btns {
+  padding: 12px 24px 22.4px;
+  border-top: none;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Eyebrow + Title                                                */
+/* ────────────────────────────────────────────────────────────── */
+
+#cc-main .cm__title,
+#cc-main .pm__title {
+  font-family: var(--pc-heading-font);
+  font-weight: 700;
+  font-size: 16.8px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+#cc-main .cm__title .pc-eyebrow {
+  display: block;
+  font-family: var(--pc-heading-font);
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cc-btn-primary-bg);
+  margin-bottom: 8px;
+}
+
+/* Category titles in the preferences modal */
+#cc-main .pm__section-title {
+  font-family: var(--pc-heading-font);
+  font-weight: 600;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Description                                                    */
+/* ────────────────────────────────────────────────────────────── */
+
+#cc-main .cm__title + .cm__desc {
+  margin-top: 8px;
+}
+
+#cc-main .cm__desc {
+  font-size: 13.6px;
+  line-height: 1.55;
+  color: var(--cc-secondary-color);
+  padding-bottom: 4px;
+  text-wrap: pretty;
+}
+
+#cc-main .pm__section-desc {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* Inline link in description */
+#cc-main .cm__desc a {
+  color: var(--cc-btn-primary-bg);
+  font-family: var(--pc-heading-font);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklch, var(--cc-btn-primary-bg) 30%, transparent);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+#cc-main .cm__desc a:hover {
+  color: var(--cc-btn-primary-hover-bg);
+  border-bottom-color: var(--cc-btn-primary-bg);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Buttons: Aceptar + Rechazar (same teal), Ajustar (text link)   */
+/* ────────────────────────────────────────────────────────────── */
+
+#cc-main .cm__btn {
+  font-family: var(--pc-heading-font);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-size: 12.48px;
+  padding: 8.8px 14.4px;
+  min-height: 36px;
+  border-radius: var(--cc-btn-border-radius, 8px);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+/* Accept AND Reject: both filled teal, equal hierarchy */
+#cc-main .cm__btn[data-role="all"],
+#cc-main .cm__btn[data-role="necessary"],
+#cc-main .pm__btn[data-role="all"],
+#cc-main .pm__btn[data-role="necessary"] {
+  background: var(--cc-btn-primary-bg);
+  color: var(--cc-btn-primary-color);
+  border: 1px solid var(--cc-btn-primary-border-color);
+}
+
+#cc-main .cm__btn[data-role="all"]:hover,
+#cc-main .cm__btn[data-role="necessary"]:hover,
+#cc-main .pm__btn[data-role="all"]:hover,
+#cc-main .pm__btn[data-role="necessary"]:hover {
+  background: var(--cc-btn-primary-hover-bg);
+  border-color: var(--cc-btn-primary-hover-bg);
+  box-shadow: 0 2px 10px color-mix(in oklch, var(--cc-btn-primary-bg) 30%, transparent);
+}
+
+/* Ajustar preferencias: quiet text link centered below the button row */
+#cc-main .cm__btn[data-role="show"] {
+  background: transparent;
+  color: var(--cc-secondary-color);
+  border: 1px solid transparent;
+  font-weight: 500;
+  padding: 8px 12px;
+  min-height: auto;
+  text-decoration: underline;
+  text-decoration-color: oklch(0.48 0.015 320 / 0.4);
+  text-underline-offset: 3px;
+  justify-self: center;
+  width: auto;
+}
+
+#cc-main .cm__btn[data-role="show"]:hover {
+  color: oklch(0.18 0.02 55);
+  background: transparent;
+  border-color: transparent;
+  text-decoration-color: oklch(0.18 0.02 55);
+  box-shadow: none;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Preferences modal — editorial list, sibling of the banner       */
+/* ────────────────────────────────────────────────────────────── */
+
+/* Shell: same warm border + layered shadow as the banner card */
+#cc-main .pm {
+  max-width: 544px;
+  border: 1px solid var(--cc-separator-border-color);
+  box-shadow:
+    0 1px 2px oklch(0.18 0.02 55 / 0.06),
+    0 24px 48px -12px oklch(0.18 0.02 55 / 0.28);
+}
+
+/* Let the modal size to its content, not a fixed 37.5em */
+#cc-main .pm--box {
+  height: auto;
+  max-height: calc(100vh - 40px);
+}
+
+/* Hide the banner while the preferences modal is open —
+   prevents the card from peeking out behind the overlay */
+.show--preferences #cc-main .cm-wrapper {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* Once the user has saved consent, keep the banner permanently hidden
+   (no fade) so it never flashes between the preferences modal closing
+   and the library's own consent-modal hide animation finishing. */
+html.pc-consent-saved #cc-main .cm-wrapper,
+html.pc-consent-saved #cc-main .cm {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+/* Header / Body / Footer — editorial padding, no hard separators */
+#cc-main .pm__header {
+  padding: 22.4px 24px 12px;
+  border-bottom: none;
+}
+
+#cc-main .pm__body {
+  padding: 0 24px 8px;
+}
+
+#cc-main .pm__footer {
+  padding: 12px 24px 22.4px;
+  border-top: none;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Quiet close (×) button — mauve icon, teal on hover */
+#cc-main .pm__close-btn {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: color 0.2s ease;
+}
+
+#cc-main .pm__close-btn svg {
+  stroke: var(--cc-secondary-color);
+  stroke-width: 3;
+  transition: stroke 0.2s ease;
+}
+
+#cc-main .pm__close-btn:hover {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#cc-main .pm__close-btn:hover svg {
+  stroke: var(--cc-btn-primary-bg);
+}
+
+/* ── Intro section (no linkedCategory, just description) ── */
+#cc-main .pm__section:first-child {
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding: 0;
+  border: none;
+}
+
+#cc-main .pm__section:first-child .pm__section-desc {
+  font-size: 13.6px;
+  line-height: 1.55;
+  color: var(--cc-secondary-color);
+  padding: 0;
+  margin: 0;
+}
+
+/* ── Category rows: editorial list, not cards ── */
+
+/* Flatten the outer .pm__section--toggle container */
+#cc-main .pm__section--toggle {
+  background: transparent;
+  border: none;
+  border-top: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid oklch(0.90 0.01 70 / 0.55);
+}
+
+#cc-main .pm__section--toggle:last-child {
+  border-bottom: none;
+}
+
+/* Flatten the inner .pm__section-title (vanilla renders it as a
+   card-like button with its own bg/border/min-height). Reset all of
+   that and let it be a simple row: title text left, toggle right. */
+#cc-main .pm__section--toggle .pm__section-title {
+  background: transparent;
+  border: none;
+  min-height: 0;
+  padding: 16.8px 64px 4px 0;
+  border-radius: 0;
+  width: 100%;
+  cursor: default;
+  transition: none;
+}
+
+#cc-main .pm__section--toggle .pm__section-title:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Section arrow (vanilla's expandable affordance) — hide it entirely.
+   We're always showing the description, so the expand metaphor is dead. */
+#cc-main .pm__section-arrow {
+  display: none !important;
+}
+
+/* Reclaim the left padding vanilla reserves for the expand arrow */
+#cc-main .pm__section--expandable .pm__section-title {
+  padding-left: 0;
+  cursor: default;
+}
+
+/* Section title typography */
+#cc-main .pm__section-title {
+  font-family: var(--pc-heading-font);
+  font-weight: 600;
+  font-size: 15.2px;
+  letter-spacing: -0.01em;
+  color: var(--cc-primary-color);
+  text-wrap: balance;
+}
+
+/* Toggle switch: flush-right within the row */
+#cc-main .section__toggle-wrapper {
+  right: 0;
+}
+
+/* Always show the category description (vanilla hides it by default,
+   only revealing on expand) */
+#cc-main .pm__section--toggle .pm__section-desc-wrapper {
+  display: flex !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin-top: 0 !important;
+  padding: 0 0 16px;
+  font-size: 13.12px;
+  line-height: 1.6;
+  color: var(--cc-secondary-color);
+}
+
+#cc-main .pm__section--toggle .pm__section-desc {
+  padding: 0;
+  margin: 0;
+  font-size: 13.12px;
+  line-height: 1.6;
+  color: var(--cc-secondary-color);
+}
+
+/* ── Toggle: hide the faint off-state X icon for a cleaner pill slide ── */
+#cc-main .toggle__icon-off svg {
+  display: none;
+}
+
+/* ── Essencial (readOnly) row: replace toggle with a "Siempre activo"
+   label so it's semantically honest instead of masquerading as an on-state ── */
+#cc-main .pm__section--toggle:has(.section__toggle:disabled) .section__toggle-wrapper {
+  display: none;
+}
+
+#cc-main .pm__section--toggle:has(.section__toggle:disabled) .pm__section-title::after {
+  content: "Siempre activo";
+  position: absolute;
+  right: 0;
+  top: 16.8px;
+  font-family: var(--pc-heading-font);
+  font-size: 9.92px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cc-btn-primary-bg);
+  background: color-mix(in oklch, var(--cc-btn-primary-bg) 8%, transparent);
+  padding: 4.8px 8.8px;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+/* ── Footer button: filled teal primary (Guardar is the only button now) ── */
+#cc-main .pm__btn,
+#cc-main .pm__btn--secondary {
+  background: var(--cc-btn-primary-bg);
+  color: var(--cc-btn-primary-color);
+  border: 1px solid var(--cc-btn-primary-border-color);
+  font-family: var(--pc-heading-font);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-size: 12.48px;
+  padding: 8.8px 17.6px;
+  min-height: 36px;
+  min-width: 0;
+  flex: none;
+  border-radius: var(--cc-btn-border-radius, 8px);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+#cc-main .pm__btn:hover,
+#cc-main .pm__btn--secondary:hover {
+  background: var(--cc-btn-primary-hover-bg);
+  color: var(--cc-btn-primary-color);
+  border-color: var(--cc-btn-primary-hover-bg);
+  box-shadow: 0 2px 10px color-mix(in oklch, var(--cc-btn-primary-bg) 30%, transparent);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Powered-by badge                                               */
+/*  Injected as a direct child of .cm so it sidesteps orestbida's  */
+/*  own footer slot (which wraps content in .cm__link-group with   */
+/*  its own layout rules). Selectors are prefixed with #cc-main to */
+/*  win specificity over `#cc-main svg { width: 100% }` from the   */
+/*  bundled vanilla-cookieconsent stylesheet.                      */
+/* ────────────────────────────────────────────────────────────── */
+
+#cc-main .pc-powered-by-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 24px 16px;
+  /* Pull the badge closer to the buttons row above — .cm__btns has a generous
+     22.4px bottom padding so without this the gap reads as loose. */
+  margin-top: -9.6px;
+}
+
+#cc-main .pc-powered-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cc-secondary-color, currentColor);
+}
+
+#cc-main .pc-powered-by__label {
+  font-family: var(--cc-font-family, inherit);
+  font-size: 9.6px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+#cc-main .pc-powered-by__lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.2px;
+}
+
+#cc-main .pc-privai-mark {
+  width: 18.4px;
+  height: 18.4px;
+  color: var(--cc-primary-color, inherit);
+  flex-shrink: 0;
+  /* Optical nudge — baseline-centered align leaves the mark sitting slightly
+     low next to the wordmark's x-height, so lift it one pixel. */
+  transform: translateY(-1px);
+  /* geometricPrecision preserves shape geometry over speed; combined with the
+     non-scaling-stroke on the SVG and the fixed pixel stroke-width below, this
+     keeps the arcs crisp at any DPR. */
+  shape-rendering: geometricPrecision;
+}
+
+/* Fixed pixel stroke — unaffected by the SVG's viewBox scale because the paths
+   carry vector-effect="non-scaling-stroke". 1.75px is the visual weight we want
+   at the 18-20px mark size; it rasterises to 2 device pixels at both 1x and 2x
+   DPR with clean anti-aliasing. */
+#cc-main .pc-privai-mark line,
+#cc-main .pc-privai-mark path {
+  stroke-width: 1.75px;
+}
+
+#cc-main .pc-powered-by__wordmark {
+  font-family: var(--pc-heading-font, inherit);
+  font-weight: 700;
+  font-size: 14.4px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--cc-primary-color, inherit);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Post-consent toast                                             */
+/*  Lives outside #cc-main — appended directly to <body>.          */
+/* ────────────────────────────────────────────────────────────── */
+
+.pc-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-width: 240px;
+  max-width: 352px;
+  padding: 12.8px 16.8px;
+  background: var(--cc-bg);
+  border: 1px solid var(--cc-separator-border-color);
+  border-radius: var(--cc-modal-border-radius, 12px);
+  box-shadow:
+    0 1px 2px oklch(0.18 0.02 55 / 0.06),
+    0 20px 40px -12px oklch(0.18 0.02 55 / 0.20);
+  font-family: var(--pc-heading-font);
+  font-size: 13.6px;
+  font-weight: 500;
+  color: var(--cc-primary-color);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.pc-toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pc-toast__icon {
+  width: 18.4px;
+  height: 18.4px;
+  flex-shrink: 0;
+  color: var(--cc-btn-primary-bg);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.pc-toast__text {
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-toast {
+    transition: opacity 0.15s linear;
+    transform: none;
+  }
+  .pc-toast--visible {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pc-toast {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Privacy Center Shell                                            */
+/*  Namespaced under .pc-shell so it never bleeds into host styles. */
+/*  Mounted in page mode into the integrator's container div.       */
+/* ────────────────────────────────────────────────────────────── */
+
+.pc-shell {
+  --pc-shell-bg: oklch(0.97 0.01 75);
+  --pc-shell-surface: oklch(0.96 0.012 72);
+  --pc-shell-text: oklch(0.18 0.02 55);
+  /* Card surface lifted from bg by 0.07 lightness so cards stay visible
+     on both light and dark tenant palettes. */
+  --pc-shell-card-bg: oklch(from var(--pc-shell-bg) calc(l + 0.07) c h);
+  /* Inline/block code chip. Nudged toward the text colour so it reads as a
+     subtle surface on both light and dark tenant palettes — a hardcoded
+     near-white background vanished behind light text on dark backgrounds. */
+  --pc-shell-code-bg: color-mix(in oklch, var(--pc-shell-text) 8%, var(--pc-shell-bg));
+  /* Muted text derived from bg+text; the wizard's secondary_text_color
+     field overrides this via inline style applied by applyTheme(). */
+  --pc-shell-muted: color-mix(in oklch, var(--pc-shell-text) 65%, var(--pc-shell-bg));
+  --pc-shell-teal: oklch(0.47 0.11 172);
+  --pc-shell-teal-dark: oklch(0.40 0.11 172);
+  --pc-shell-teal-soft: oklch(0.47 0.11 172 / 0.08);
+  --pc-shell-motion-fast: 0.2s ease;
+  --pc-shell-motion-stagger: 40ms;
+  --pc-shell-border: color-mix(in oklch, var(--pc-shell-text) 15%, var(--pc-shell-bg));
+  --pc-shell-border-soft: oklch(from var(--pc-shell-border) l c h / 0.55);
+  --pc-shell-heading-font: 'Bricolage Grotesque', system-ui, sans-serif;
+  --pc-shell-body-font: 'Source Serif 4', Georgia, serif;
+
+  color: var(--pc-shell-text);
+  font-family: var(--pc-shell-body-font);
+  font-size: 15px;
+  line-height: 1.55;
+  box-sizing: border-box;
+  background: var(--pc-shell-bg);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Widget-owned header */
+
+.pc-shell-header {
+  background: var(--pc-shell-bg);
+  border-bottom: 1px solid var(--pc-shell-border);
+}
+
+.pc-shell-header__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.pc-shell-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--pc-shell-text);
+}
+
+.pc-shell-header__logo {
+  height: 32px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+}
+
+.pc-shell-header__name {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.pc-shell-header__mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--pc-shell-teal);
+  color: oklch(0.98 0.005 172);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pc-shell-header__mark svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.pc-shell-header__back {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--pc-shell-muted);
+  transition: color 0.2s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-shell-header__back:hover {
+  color: var(--pc-shell-teal);
+}
+
+.pc-shell .pc-chevron-left {
+  width: 11px;
+  height: 11px;
+  display: block;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+/* Main content area */
+
+.pc-shell-main {
+  flex: 1;
+  width: 100%;
+  padding: 56px 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Only the Hub (landing) centers vertically — sub-views stay top-aligned
+   so the back button doesn't jump around as content height changes. */
+.pc-shell-main:has(.pc-shell-view--hub) {
+  justify-content: center;
+}
+
+.pc-shell-content {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+  box-sizing: border-box;
+}
+
+/* Sub-views (policy / cookies / dsar) are single-column text-heavy — keep
+   them narrower for comfortable reading measure. */
+.pc-shell-view--policy {
+  max-width: 768px;
+  margin: 0 auto;
+}
+
+.pc-shell-view--cookies,
+.pc-shell-view--dsar {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Soft fade on view swap so hash changes don't feel like a flash-cut. */
+.pc-shell-view--hub,
+.pc-shell-view--policy,
+.pc-shell-view--cookies,
+.pc-shell-view--dsar {
+  animation: pc-view-fade-in 0.25s ease-out both;
+}
+
+@keyframes pc-view-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-shell-view--hub,
+  .pc-shell-view--policy,
+  .pc-shell-view--cookies,
+  .pc-shell-view--dsar {
+    animation: none;
+  }
+}
+
+/* Widget-owned footer */
+
+.pc-shell-footer {
+  background: var(--pc-shell-surface);
+  border-top: 1px solid var(--pc-shell-border);
+}
+
+.pc-shell-footer__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 11px;
+  color: var(--pc-shell-muted);
+}
+
+.pc-shell-footer__copyright {
+  letter-spacing: 0.01em;
+}
+
+/* Powered-by lockup — mirrors the banner's #cc-main .pc-powered-by rules so
+   the footer badge reads identical across contexts. Same relative sizing,
+   same colour roles (eye + wordmark in primary text colour; label muted with
+   opacity), same optical nudge and lockup gap. */
+
+.pc-shell .pc-powered-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pc-shell-muted);
+}
+
+.pc-shell .pc-powered-by__label {
+  font-family: var(--pc-shell-body-font);
+  font-size: 9.6px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.pc-shell .pc-powered-by__lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.2px;
+}
+
+.pc-shell .pc-privai-mark {
+  width: 18.4px;
+  height: 18.4px;
+  color: var(--pc-shell-text);
+  flex-shrink: 0;
+  transform: translateY(1.5px);
+  shape-rendering: geometricPrecision;
+}
+
+.pc-shell .pc-privai-mark line,
+.pc-shell .pc-privai-mark path {
+  stroke-width: 1.75px;
+}
+
+.pc-shell .pc-powered-by__wordmark {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 700;
+  font-size: 14.4px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--pc-shell-text);
+  transform: translateY(-0.5px);
+}
+
+/* Local reset — neutralises Tailwind preflight and similar aggressive resets
+   that the host site might apply. Everything inherits sane defaults from
+   .pc-shell, and form controls get explicit styling further down. */
+.pc-shell *,
+.pc-shell *::before,
+.pc-shell *::after {
+  box-sizing: border-box;
+}
+
+/* Use :where() for the reset so it has zero specificity inside .pc-shell.
+   That way our specific component rules (.pc-btn-primary, .pc-toggle, etc.)
+   with specificity 0,1,0 win over the reset by declaration order, while
+   still overriding host resets like Tailwind preflight (which only apply
+   to bare element selectors). */
+
+.pc-shell :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pc-shell :where(button) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pc-shell :where(input, select, textarea) {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.pc-shell :where(textarea) {
+  resize: vertical;
+  font-family: var(--pc-shell-body-font);
+}
+
+/* Typography */
+
+.pc-shell-eyebrow {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-shell-teal);
+  margin-bottom: 12px;
+}
+
+.pc-shell-h1 {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--pc-shell-text);
+  margin: 0 0 14px;
+  text-wrap: balance;
+  max-width: 720px;
+}
+
+.pc-shell-lead {
+  color: var(--pc-shell-muted);
+  margin: 0 0 32px;
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 620px;
+  text-wrap: pretty;
+}
+
+/* Hub: two-column editorial layout. Hero-left + cards-right stacked. */
+
+.pc-hub-layout {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.pc-hub-hero__title {
+  font-size: 45.6px;
+  line-height: 1.05;
+  margin-bottom: 18px;
+  max-width: 340px;
+}
+
+.pc-hub-hero__lead {
+  font-size: 16px;
+  max-width: 340px;
+  margin-bottom: 28px;
+}
+
+.pc-hub-meta {
+  padding-top: 20px;
+  border-top: 1px solid var(--pc-shell-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--pc-shell-heading-font);
+}
+
+.pc-hub-meta__label {
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pc-shell-muted);
+  opacity: 0.85;
+}
+
+.pc-hub-meta__link {
+  color: var(--pc-shell-teal);
+  font-weight: 500;
+  font-size: 14.72px;
+  border-bottom: 1px solid color-mix(in oklch, var(--pc-shell-teal) 30%, transparent);
+  padding-bottom: 1px;
+  align-self: flex-start;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pc-hub-meta__link:hover {
+  color: var(--pc-shell-teal-dark);
+  border-bottom-color: var(--pc-shell-teal);
+}
+
+/* Cards: wide editorial rows — icon | body | cta */
+.pc-hub-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+  gap: 14px;
+}
+
+.pc-hub-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  min-height: 124px;
+  padding: 26px 32px;
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--cc-modal-border-radius, 16px);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pc-hub-card:hover {
+  border-color: color-mix(in oklch, var(--pc-shell-teal) 45%, transparent);
+  background: var(--pc-shell-card-bg);
+}
+
+.pc-hub-card--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pc-hub-card--disabled:hover {
+  border-color: var(--pc-shell-border);
+  background: var(--pc-shell-card-bg);
+}
+
+.pc-hub-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--pc-shell-teal-soft);
+  color: var(--pc-shell-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.pc-hub-card:hover .pc-hub-card__icon {
+  background: color-mix(in oklch, var(--pc-shell-teal) 14%, transparent);
+}
+
+.pc-hub-card__icon-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pc-hub-card__body {
+  min-width: 0;
+}
+
+.pc-hub-card__title {
+  font-family: var(--pc-shell-heading-font);
+  margin: 0 0 4px;
+  font-size: 17.6px;
+  font-weight: 600;
+  color: var(--pc-shell-text);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.pc-hub-card__meta {
+  margin: 0 0 6px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.88px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--pc-shell-muted);
+}
+
+.pc-hub-card__meta--reserved {
+  visibility: hidden;
+}
+
+.pc-hub-card__desc {
+  margin: 0;
+  color: var(--pc-shell-muted);
+  font-size: 14.08px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pc-hub-card__cta {
+  font-family: var(--pc-shell-heading-font);
+  color: var(--pc-shell-teal);
+  font-size: 12.8px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.pc-hub-card:hover .pc-hub-card__cta {
+  color: var(--pc-shell-teal-dark);
+}
+
+/* Policy body — editorial typography matching the Privai marketing site's
+ * /privacidad page (text-lg / leading-1.8 / Bricolage display headings). */
+
+.pc-policy-meta {
+  color: var(--pc-shell-muted);
+  font-size: 13.12px;
+  margin: 8px 0 48px;
+  font-style: italic;
+}
+
+.pc-policy-body {
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--pc-shell-text);
+}
+
+.pc-policy-body p {
+  margin: 0 0 24px;
+  text-wrap: pretty;
+}
+
+.pc-policy-body h2 {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  margin: 48px 0 20px;
+  text-wrap: balance;
+}
+
+.pc-policy-body h3 {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  margin: 40px 0 16px;
+}
+
+.pc-policy-body h4 {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 700;
+  font-size: 18px;
+  margin: 32px 0 12px;
+}
+
+@media (min-width: 768px) {
+  .pc-policy-body h2 { font-size: 30px; }
+  .pc-policy-body h3 { font-size: 24px; }
+  .pc-policy-body h4 { font-size: 20px; }
+}
+
+.pc-policy-body ul,
+.pc-policy-body ol {
+  margin: 0 0 24px 24px;
+  padding: 0;
+}
+
+.pc-policy-body li {
+  margin-bottom: 12px;
+  line-height: 1.8;
+}
+
+.pc-policy-body strong {
+  font-weight: 700;
+}
+
+.pc-policy-body em {
+  font-style: italic;
+}
+
+.pc-policy-body a {
+  color: var(--pc-shell-teal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--pc-shell-teal) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-bottom: 0;
+  transition: text-decoration-color 0.15s;
+}
+
+.pc-policy-body a:hover {
+  color: var(--pc-shell-teal-dark);
+  text-decoration-color: var(--pc-shell-teal);
+}
+
+.pc-policy-body blockquote {
+  border-left: 3px solid color-mix(in oklch, var(--pc-shell-teal) 40%, transparent);
+  padding-left: 24px;
+  margin: 32px 0;
+  font-style: italic;
+  color: oklch(0.18 0.02 55 / 0.7);
+}
+
+.pc-policy-body blockquote p {
+  margin-bottom: 0;
+}
+
+.pc-policy-body hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--pc-shell-border);
+}
+
+.pc-policy-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  background: var(--pc-shell-code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.pc-policy-body pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  background: var(--pc-shell-code-bg);
+  padding: 16px;
+  border-radius: 8px;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+
+.pc-policy-body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.pc-policy-body table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid var(--pc-shell-border);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 24px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pc-policy-body thead {
+  background: var(--pc-shell-surface);
+}
+
+.pc-policy-body th,
+.pc-policy-body td {
+  padding: 10px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--pc-shell-border);
+}
+
+.pc-policy-body tbody tr:last-child > th,
+.pc-policy-body tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.pc-policy-body th {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--pc-shell-muted);
+}
+
+.pc-policy-body td {
+  font-size: 14px;
+  color: oklch(0.18 0.02 55 / 0.9);
+}
+
+.pc-policy-body td p:last-child,
+.pc-policy-body th p:last-child {
+  margin-bottom: 0;
+}
+
+.pc-policy-empty {
+  color: var(--pc-shell-muted);
+  font-style: italic;
+}
+
+/* Cookies list */
+
+/* Card container shared by cookies preferences and DSAR form — a white
+   surface that lifts content off the cream page background. */
+.pc-card {
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--cc-modal-border-radius, 14px);
+  padding: 4px 28px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  margin-bottom: 32px;
+}
+
+.pc-card--dsar {
+  padding: 28px 28px 24px;
+}
+
+.pc-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-card--dsar .pc-card__actions {
+  margin-top: 8px;
+}
+
+.pc-cookies-list {
+  margin: 0;
+}
+
+.pc-cookies-row {
+  padding: 17.6px 0 19.2px;
+  border-bottom: 1px solid var(--pc-shell-border-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.pc-cookies-row:last-child {
+  border-bottom: none;
+}
+
+.pc-cookies-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-cookies-row__title {
+  font-family: var(--pc-shell-heading-font);
+  font-weight: 600;
+  font-size: 15.2px;
+  color: var(--pc-shell-text);
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.pc-cookies-row__desc {
+  margin: 0;
+  color: var(--pc-shell-muted);
+  font-size: 13.12px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pc-cookies-row__badge {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 9.92px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pc-shell-teal);
+  background: var(--pc-shell-teal-soft);
+  padding: 5.6px 9.6px;
+  border-radius: 6px;
+  line-height: 1;
+  margin-top: 5.6px;
+  flex-shrink: 0;
+}
+
+/* Toggle */
+
+.pc-toggle {
+  width: 38px;
+  height: 22px;
+  background: var(--pc-shell-border);
+  border-radius: 11px;
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pc-toggle--on {
+  background: var(--pc-shell-teal);
+}
+
+.pc-toggle__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: oklch(0.97 0.01 75);
+  border-radius: 50%;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.pc-toggle--on .pc-toggle__knob {
+  transform: translateX(16px);
+  background: oklch(0.98 0.005 172);
+}
+
+/* Primary button */
+
+.pc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pc-shell-heading-font);
+  background: var(--pc-shell-teal);
+  color: oklch(0.98 0.005 172);
+  padding: 10.4px 20px;
+  border-radius: var(--cc-btn-border-radius, 8px);
+  font-size: 13.12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--pc-shell-teal);
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+}
+
+.pc-btn-primary:hover:not(:disabled) {
+  background: var(--pc-shell-teal-dark);
+  box-shadow: 0 2px 10px color-mix(in oklch, var(--pc-shell-teal) 30%, transparent);
+}
+
+.pc-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pc-shell-heading-font);
+  background: transparent;
+  color: var(--pc-shell-muted);
+  padding: 10.4px 20px;
+  border-radius: var(--cc-btn-border-radius, 8px);
+  font-size: 13.12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--pc-shell-border);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pc-btn-secondary:hover {
+  color: var(--pc-shell-text);
+  border-color: var(--pc-shell-muted);
+}
+
+/* DSAR rights index (informational view) — editorial list, not a card grid */
+
+.pc-rights-index {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 4vw, 56px);
+  margin: 0 0 48px;
+}
+
+.pc-rights-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22.4px;
+}
+
+.pc-rights-section__label {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pc-shell-teal);
+  margin: 0;
+  padding-bottom: 10.4px;
+  border-bottom: 1px solid var(--pc-shell-border);
+}
+
+.pc-rights-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 25.6px;
+}
+
+.pc-right {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.pc-right__num {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 23.2px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--pc-shell-teal);
+  opacity: 0.55;
+  line-height: 1;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+/* Subtle "this list is alive" feedback — the number brightens when the user
+   hovers or keyboard-focuses an item. No interaction promise (the items are
+   informational), just a sign of life. */
+.pc-right:hover .pc-right__num,
+.pc-right:focus-within .pc-right__num {
+  opacity: 1;
+  color: var(--pc-shell-teal-dark);
+}
+
+.pc-right__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pc-right__legal {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 9.92px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-shell-muted);
+  margin: 0;
+}
+
+.pc-right__title {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 19.2px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--pc-shell-text);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.pc-right__desc {
+  margin: 2.4px 0 0;
+  color: var(--pc-shell-muted);
+  font-size: 15.2px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* Action card — peak-end of the DSAR view. Surfaces the actual call to action
+   (email + copy button + plazo legal + lo que adjuntar) as a single
+   attention-grabbing block. Teal-tinted surface keeps it within the brand
+   palette — no gradients, no glassmorphism, just a confident block of color. */
+
+.pc-rights-action {
+  display: flex;
+  flex-direction: column;
+  gap: 14.4px;
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--pc-shell-teal-soft);
+  border: 1px solid color-mix(in oklch, var(--pc-shell-teal) 18%, transparent);
+  border-radius: var(--cc-modal-border-radius, 16px);
+  position: relative;
+}
+
+.pc-rights-action__eyebrow {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pc-shell-teal);
+  margin: 0;
+}
+
+.pc-rights-action__intro {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 16.8px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--pc-shell-text);
+  margin: 0;
+  text-wrap: balance;
+  max-width: 48ch;
+}
+
+.pc-rights-action__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 16px;
+  margin-top: 4px;
+}
+
+.pc-rights-action__email {
+  font-family: var(--pc-shell-heading-font);
+  font-size: clamp(21.6px, 2.5vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--pc-shell-teal-dark);
+  border-bottom: 2px solid color-mix(in oklch, var(--pc-shell-teal) 35%, transparent);
+  padding-bottom: 2px;
+  text-decoration: none;
+  word-break: break-all;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.pc-rights-action__email:hover,
+.pc-rights-action__email:focus-visible {
+  color: var(--pc-shell-text);
+  border-bottom-color: var(--pc-shell-teal);
+  outline: none;
+}
+
+.pc-rights-action__copy {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12.48px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--pc-shell-teal);
+  background: transparent;
+  border: 1px solid color-mix(in oklch, var(--pc-shell-teal) 35%, transparent);
+  border-radius: 8px;
+  padding: 7.2px 13.6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.pc-rights-action__copy:hover,
+.pc-rights-action__copy:focus-visible {
+  background: color-mix(in oklch, var(--pc-shell-teal) 12%, transparent);
+  color: var(--pc-shell-teal-dark);
+  border-color: var(--pc-shell-teal);
+  outline: none;
+}
+
+.pc-rights-action__copy--done {
+  background: color-mix(in oklch, var(--pc-shell-teal) 18%, transparent);
+  color: var(--pc-shell-teal-dark);
+  border-color: var(--pc-shell-teal);
+}
+
+.pc-rights-action__copy-icon {
+  width: 13px;
+  height: 13px;
+  margin-right: 6.4px;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  vertical-align: -1px;
+  animation: pc-check-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes pc-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-rights-action__copy-icon {
+    animation: none;
+  }
+  .pc-right__num {
+    transition: none;
+  }
+}
+
+.pc-rights-action__note {
+  margin: 0;
+  color: var(--pc-shell-muted);
+  font-size: 14.4px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  max-width: 60ch;
+}
+
+@media (max-width: 640px) {
+  .pc-right {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 13.6px;
+  }
+  .pc-right__num {
+    font-size: 18.4px;
+  }
+  .pc-rights-action__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10.4px;
+  }
+  .pc-rights-action__copy {
+    align-self: stretch;
+    text-align: center;
+    /* Hit 44px touch-target minimum on mobile. */
+    min-height: 44px;
+    padding: 10.4px 13.6px;
+  }
+}
+
+/* DSAR rights cards (portal mode) */
+
+.pc-rights-cards {
+  margin: 0 0 40px;
+}
+
+.pc-rights-cards__grid {
+  display: grid;
+  /* Flat 2-up grid (all six rights); 1fr rows make every card the same height.
+     Drops to one column when there's no room for two 260px tracks. */
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+
+/* Secondary contact, styled as a soft card like the manual (email-mode) action. */
+.pc-rights-cards__contact {
+  margin: 28px 0 0;
+  padding: clamp(17.6px, 2.5vw, 24px);
+  background: var(--pc-shell-teal-soft);
+  border: 1px solid oklch(0.47 0.11 172 / 0.18);
+  border-radius: var(--cc-modal-border-radius, 16px);
+  font-size: 15.2px;
+  color: var(--pc-shell-text);
+}
+
+.pc-rights-cards__contact a {
+  color: var(--pc-shell-teal-dark);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid oklch(0.47 0.11 172 / 0.35);
+  transition: border-color 0.18s ease;
+}
+
+.pc-rights-cards__contact a:hover,
+.pc-rights-cards__contact a:focus-visible {
+  border-bottom-color: var(--pc-shell-teal);
+  outline: none;
+}
+
+.pc-right-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6.4px;
+  text-align: left;
+  width: 100%;
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--cc-modal-border-radius, 14px);
+  padding: 20px 21.6px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition:
+    transform var(--pc-shell-motion-fast),
+    box-shadow var(--pc-shell-motion-fast),
+    border-color var(--pc-shell-motion-fast),
+    opacity var(--pc-shell-motion-fast);
+}
+
+/* Flip wrapper: a card rotates on its Y-axis from front summary to back form.
+   The inner is a grid so both stacked faces share one cell and the box grows to
+   the taller (form) face once it mounts. */
+.pc-right-card-flip {
+  perspective: 1400px;
+  animation: pc-view-fade-in 0.25s ease-out both;
+}
+.pc-right-card-flip__inner {
+  display: grid;
+  grid-template-rows: 1fr;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pc-right-card-flip--flipped .pc-right-card-flip__inner {
+  transform: rotateY(180deg);
+}
+.pc-right-card__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pc-right-card__face--back {
+  transform: rotateY(180deg);
+}
+
+/* Staggered entrance across the first few cards in a group. */
+.pc-right-card-flip:nth-child(2) { animation-delay: var(--pc-shell-motion-stagger); }
+.pc-right-card-flip:nth-child(3) { animation-delay: calc(var(--pc-shell-motion-stagger) * 2); }
+.pc-right-card-flip:nth-child(4) { animation-delay: calc(var(--pc-shell-motion-stagger) * 3); }
+
+button.pc-right-card:hover,
+button.pc-right-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--pc-shell-teal);
+  box-shadow: 0 2px 10px oklch(0.47 0.11 172 / 0.30);
+  outline: none;
+}
+
+/* Icon + number sit on one line at the top of each card. */
+.pc-right-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3.2px;
+}
+
+.pc-right-card__icon {
+  width: 26.4px;
+  height: 26.4px;
+  color: var(--pc-shell-teal);
+  flex: none;
+}
+
+.pc-right-card__num {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 17.6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-shell-teal);
+  opacity: 0.55;
+  line-height: 1;
+}
+
+.pc-right-card__legal {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 9.92px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-shell-muted);
+  margin: 0;
+}
+
+.pc-right-card__title {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 17.6px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--pc-shell-text);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.pc-right-card__desc {
+  margin: 0;
+  color: var(--pc-shell-muted);
+  font-size: 14.72px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pc-right-card__cta {
+  /* auto pushes the CTA to the bottom so equal-height cards align their CTAs
+     instead of leaving a floating gap under the shorter ones. */
+  margin-top: auto;
+  padding-top: 5.6px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+}
+
+button.pc-right-card:hover .pc-right-card__cta::after,
+button.pc-right-card:focus-visible .pc-right-card__cta::after {
+  content: " →";
+}
+
+/* The finished view-entrance (pc-view-fade-in, fill `both`) leaves a held
+   transform on the view, which would otherwise become the containing block for
+   the fixed card below and pin it to mid-document instead of mid-viewport. The
+   entrance is long over by the time a card is opened, so drop it while focused. */
+.pc-shell-view--dsar-focused {
+  animation: none;
+}
+
+/* Full focus: hide everything but the open card with `visibility` (NOT display)
+   so the page keeps its height — the scrollbar state, and therefore the centred
+   header, never shifts (see the scrollbar-gutter note at the top of this file). */
+.pc-shell-view--dsar-focused .pc-shell-eyebrow,
+.pc-shell-view--dsar-focused .pc-shell-h1,
+.pc-shell-view--dsar-focused .pc-shell-lead,
+.pc-rights-cards--has-selected .pc-rights-cards__contact,
+.pc-rights-cards--has-selected .pc-right-card-flip:not(.pc-right-card-flip--flipped) {
+  visibility: hidden;
+}
+
+/* Float the open card to the centre of the viewport and ease it in. */
+.pc-right-card-flip--flipped {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(544px, calc(100vw - 32px));
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  animation: pc-card-to-center 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pc-card-to-center {
+  from {
+    transform: translate(-50%, calc(-50% + 36px)) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+/* The open card hosts the capture form on its back face. */
+.pc-right-card--selected {
+  cursor: default;
+  border-color: var(--pc-shell-teal);
+  box-shadow: 0 2px 16px oklch(0.47 0.11 172 / 0.18);
+  gap: 9.6px;
+}
+
+.pc-dsar-capture {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.pc-dsar-capture .pc-field {
+  animation: pc-view-fade-in 0.25s ease-out both;
+}
+.pc-dsar-capture .pc-field:nth-child(2) { animation-delay: var(--pc-shell-motion-stagger); }
+.pc-dsar-capture .pc-field:nth-child(3) { animation-delay: calc(var(--pc-shell-motion-stagger) * 2); }
+.pc-dsar-capture .pc-field:nth-child(4) { animation-delay: calc(var(--pc-shell-motion-stagger) * 3); }
+
+.pc-dsar-capture__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-right-card-flip,
+  .pc-right-card-flip--flipped,
+  .pc-dsar-capture .pc-field {
+    animation: none;
+  }
+  .pc-right-card-flip__inner {
+    transition: none;
+  }
+  button.pc-right-card:hover,
+  button.pc-right-card:focus-visible {
+    transform: none;
+  }
+}
+
+/* DSAR form */
+
+.pc-dsar-form {
+  display: grid;
+  gap: 17.6px;
+}
+
+.pc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5.6px;
+}
+
+.pc-field__label {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12.48px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--pc-shell-text);
+}
+
+.pc-field__input,
+.pc-field__select,
+.pc-field__textarea {
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: 8px;
+  padding: 9.6px 12.8px;
+  font-size: 14.4px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pc-field__input:focus,
+.pc-field__select:focus,
+.pc-field__textarea:focus {
+  border-color: var(--pc-shell-teal);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--pc-shell-teal) 12%, transparent);
+}
+
+.pc-field__input--error {
+  border-color: oklch(0.58 0.18 27);
+}
+
+/* DSAR status view (post-submit / emailed deep link) */
+
+.pc-dsar-status__card {
+  display: grid;
+  gap: 12px;
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--cc-modal-border-radius, 12px);
+  padding: 20px 24px;
+  margin: 20px 0 8px;
+  max-width: 520px;
+}
+
+.pc-dsar-status__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pc-dsar-status__label {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12.48px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--pc-shell-muted);
+}
+
+.pc-dsar-status__value {
+  font-size: 13px;
+  color: var(--pc-shell-text);
+  background: color-mix(in oklch, var(--pc-shell-border) 35%, transparent);
+  border-radius: 6px;
+  padding: 3px 8px;
+  word-break: break-all;
+}
+
+.pc-dsar-status__badge {
+  display: inline-block;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+  background: color-mix(in oklch, var(--pc-shell-teal) 12%, transparent);
+  border: 1px solid color-mix(in oklch, var(--pc-shell-teal) 30%, transparent);
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+
+.pc-dsar-status__comms {
+  margin-top: 24px;
+  max-width: 520px;
+}
+
+.pc-dsar-status__comms-title {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pc-shell-text);
+  margin: 0 0 8px;
+}
+
+.pc-dsar-status__comms ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.pc-dsar-status__comms li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.6px;
+  color: var(--pc-shell-text);
+  border-bottom: 1px solid color-mix(in oklch, var(--pc-shell-border) 60%, transparent);
+  padding-bottom: 6px;
+}
+
+.pc-dsar-status__comms time {
+  color: var(--pc-shell-muted);
+  white-space: nowrap;
+}
+
+.pc-dsar-status__size {
+  color: var(--pc-shell-muted);
+  white-space: nowrap;
+}
+
+.pc-dsar-status__files li {
+  align-items: center;
+}
+
+/* The titular's attachments (arsop) */
+
+.pc-dsar-status__attach {
+  margin-top: 24px;
+  max-width: 520px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.pc-dsar-status__attach .pc-field {
+  width: 100%;
+}
+
+.pc-dsar-status__attach .pc-dsar-status__comms-title {
+  margin: 0;
+}
+
+.pc-dsar-status__submitted {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+}
+
+.pc-dsar-status__submitted li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.6px;
+  color: var(--pc-shell-text);
+  border-bottom: 1px solid color-mix(in oklch, var(--pc-shell-border) 60%, transparent);
+  padding-bottom: 6px;
+}
+
+.pc-dsar-status__note p {
+  margin: 0;
+  font-size: 13.6px;
+  color: var(--pc-shell-text);
+  white-space: pre-line;
+}
+
+/* DSAR identity verification (OTP) */
+
+.pc-dsar-verify {
+  margin-top: 16px;
+  max-width: 520px;
+}
+
+.pc-dsar-verify__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pc-dsar-verify__form .pc-field {
+  flex: 1 1 200px;
+}
+
+.pc-dsar-verify__form .pc-field__input {
+  font-size: 18px;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+.pc-dsar-verify--done {
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+}
+
+.pc-field__hint {
+  font-size: 12px;
+  color: var(--pc-shell-muted);
+}
+
+.pc-field__error {
+  font-size: 12px;
+  color: oklch(0.50 0.18 27);
+}
+
+/* Checkbox field: the base .pc-field is a column flex, which left the consent
+   checkbox stacked above its label. Lay box + label out inline. */
+.pc-field--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8.8px;
+  flex-wrap: wrap;
+}
+
+.pc-field--checkbox input {
+  width: 16.8px;
+  height: 16.8px;
+  accent-color: var(--pc-shell-teal);
+  flex: none;
+}
+
+.pc-field--checkbox .pc-field__label {
+  font-weight: 500;
+}
+
+.pc-field--checkbox .pc-field__error {
+  flex-basis: 100%;
+}
+
+.pc-dsar-form__error {
+  margin: 0;
+}
+
+/* Who presents the request (arsop): a fieldset of inline radios. */
+.pc-dsar-appearance {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.pc-dsar-appearance legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.pc-field--radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 16px;
+  font-size: 13.6px;
+  color: var(--pc-shell-text);
+}
+
+.pc-field--radio input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--pc-shell-teal);
+  flex: none;
+}
+
+/* DSAR preview */
+
+.pc-dsar-preview__list {
+  margin: 32px 0 32px;
+  padding: 24px 28px;
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--cc-modal-border-radius, 14px);
+  display: grid;
+  gap: 16px;
+}
+
+.pc-dsar-preview__row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.pc-dsar-preview__row dt {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 11.52px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pc-shell-muted);
+  margin: 0;
+}
+
+.pc-dsar-preview__row dd {
+  margin: 0;
+  font-size: 14.72px;
+  color: var(--pc-shell-text);
+  word-break: break-word;
+}
+
+.pc-dsar-preview__description {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.pc-dsar-preview__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .pc-dsar-preview__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* DSAR confirmation */
+
+.pc-dsar-confirmation__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+
+@media (max-width: 960px) {
+  .pc-hub-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .pc-hub-hero__title {
+    font-size: 35.2px;
+    max-width: none;
+  }
+  .pc-hub-hero__lead {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pc-shell-main {
+    padding: 40px 0 56px;
+    font-size: 14px;
+  }
+  .pc-shell-content {
+    padding: 0 20px;
+  }
+  .pc-shell-header__inner,
+  .pc-shell-footer__inner {
+    padding: 14px 20px;
+  }
+  .pc-shell-h1 {
+    font-size: 28px;
+  }
+  .pc-hub-hero__title {
+    font-size: 29.6px;
+  }
+  .pc-shell-lead {
+    font-size: 15.2px;
+  }
+  .pc-hub-card {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px 18px;
+  }
+  .pc-hub-card__icon {
+    grid-row: auto;
+  }
+  .pc-hub-card__body {
+    grid-row: auto;
+  }
+  .pc-hub-card__title {
+    margin: 0;
+  }
+  .pc-hub-card__meta,
+  .pc-hub-card__desc,
+  .pc-hub-card__cta {
+    display: none;
+  }
+}
+
+/* Landscape phones / short viewports: width is plentiful but height is scarce,
+   so place the hero beside the cards (2 columns) and compact the hero. The lead
+   is kept — it fits in the left column — so the welcome message survives
+   rotation. Gated on height+width so tablets-landscape and desktop are excluded. */
+@media (max-height: 500px) and (max-width: 960px) {
+  .pc-shell-main {
+    padding: 28px 0 32px;
+  }
+  .pc-hub-layout {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+  .pc-hub-hero__title {
+    font-size: 22.4px;
+    margin-bottom: 8px;
+    max-width: none;
+  }
+  .pc-hub-hero__lead {
+    font-size: 14.4px;
+    margin-bottom: 16px;
+    max-width: none;
+  }
+  .pc-hub-meta {
+    padding-top: 9.6px;
+  }
+  .pc-hub-card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 0;
+    padding: 12px 16px;
+  }
+  .pc-hub-card__icon {
+    grid-row: auto;
+    width: 38px;
+    height: 38px;
+  }
+  .pc-hub-card__body {
+    grid-row: auto;
+  }
+  .pc-hub-card__title {
+    margin: 0;
+    font-size: 16px;
+  }
+  .pc-hub-card__meta,
+  .pc-hub-card__desc,
+  .pc-hub-card__cta {
+    display: none;
+  }
+}
+
+/* Cookies view — editorial empty state when classifyCookieState === "none".
+   Lives inside the same .pc-card surface as the rejectable preferences list, so
+   the page reads as one continuous experience. The "0 cookies" lockup borrows
+   editorial typography (Bricolage display "0" + Source Serif italic "cookies")
+   tuned down to card scale, then a serif italic title and muted lead. */
+.pc-card--cookies-empty {
+  padding: 40px 28px 44px;
+}
+.pc-cookies-empty {
+  display: block;
+}
+.pc-cookies-empty__eyebrow {
+  display: block;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-shell-teal);
+  margin-bottom: 24px;
+}
+.pc-cookies-empty__display {
+  display: flex;
+  align-items: baseline;
+  gap: 14.4px;
+  margin: 0 0 16px;
+  color: var(--pc-shell-text);
+  line-height: 1;
+}
+.pc-cookies-empty__zero {
+  font-family: var(--pc-shell-body-font);
+  font-size: clamp(52px, 7vw, 72px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+  color: var(--pc-shell-text);
+}
+.pc-cookies-empty__cookies-word {
+  font-family: var(--pc-shell-body-font);
+  font-size: clamp(22.4px, 3vw, 29.6px);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--pc-shell-text);
+}
+.pc-cookies-empty__title {
+  font-family: var(--pc-shell-body-font);
+  font-size: 16.8px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--pc-shell-text);
+  line-height: 1.4;
+  margin: 0 0 6.4px;
+}
+.pc-cookies-empty__body {
+  font-family: var(--pc-shell-body-font);
+  font-size: 15.2px;
+  color: var(--pc-shell-muted);
+  line-height: 1.6;
+  margin: 0;
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+.pc-cookies-empty__footnote {
+  font-family: var(--pc-shell-body-font);
+  font-size: 13.12px;
+  font-style: italic;
+  color: var(--pc-shell-muted);
+  line-height: 1.55;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--pc-shell-border-soft);
+  max-width: 56ch;
+  opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+  .pc-card--cookies-empty {
+    padding: 32px 20px 36px;
+  }
+  .pc-cookies-empty__eyebrow {
+    margin-bottom: 20px;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Modal-mode overrides (.pc-shell--modal)                        */
+/*  The hosted DNS page never has this class — changes below are   */
+/*  widget-only and do NOT affect the hosted privacy center.       */
+/* ────────────────────────────────────────────────────────────── */
+
+/* Change 4 — Prominent "Volver" back button (above section views) */
+
+/* Secondary "ghost" back button — transparent with a teal outline + teal text,
+   so it doesn't compete with the filled primary ("Guardar preferencias").
+   It's a direct child of the flex-column .pc-shell, so cap its width to its
+   content (align-self + fit-content) — otherwise it stretches full-width. */
+.pc-modal-back {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  margin: 24px 0 0 32px;
+  align-items: center;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 13.12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--pc-shell-teal);
+  background: transparent;
+  border: 1px solid color-mix(in oklch, var(--pc-shell-teal) 32%, transparent);
+  border-radius: 8px;
+  padding: 10.4px 20px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pc-modal-back:hover {
+  border-color: var(--pc-shell-teal);
+  background: color-mix(in oklch, var(--pc-shell-teal) 9%, transparent);
+}
+
+/* Hub layout in modal mode: use the MINIMAL template's disposition — a single
+   column (hero on top, full cards stacked below) instead of editorial's
+   two-column hero grid. Colors stay editorial (we remain on editorial's
+   center.css). These three rules are exactly the layout overrides minimal's
+   center.css makes over editorial (the rest of minimal is color/surface). */
+.pc-shell--modal .pc-hub-layout {
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.pc-shell--modal .pc-hub-hero__title {
+  max-width: none;
+  font-size: 32px;
+}
+
+.pc-shell--modal .pc-hub-hero__lead {
+  max-width: 640px;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Consent invitation (#consentimiento&id=…&secret=…)              */
+/*  Header → choice card (purposes, annexes, decision / code) →    */
+/*  the full sealed notice. Colours and type come from the         */
+/*  --pc-shell-* tokens so every brand skin re-themes it.          */
+/* ────────────────────────────────────────────────────────────── */
+
+.pc-shell-view--consent {
+  /* Neutral "take note" hue for the sensitive-data tag; mixed into the brand
+     surfaces below so it reads on light and dark tenant palettes alike. */
+  --pc-consent-caution: oklch(0.66 0.14 62);
+  --pc-consent-ok: oklch(0.55 0.13 150);
+  --pc-consent-radius: 14px;
+  max-width: 704px;
+  margin: 0 auto;
+  animation: pc-view-fade-in 0.25s ease-out both;
+}
+
+.pc-consent-invite--terminal {
+  max-width: 576px;
+}
+
+.pc-consent-invite__loading {
+  color: var(--pc-shell-muted);
+  margin: 0;
+}
+
+/* Header: who is asking, for what, and which version */
+
+.pc-consent-invite__header {
+  margin-bottom: clamp(24px, 4vw, 36px);
+}
+
+.pc-consent-invite__title {
+  margin-bottom: 9.6px;
+}
+
+.pc-consent-invite__meta {
+  margin: 0;
+  color: var(--pc-shell-muted);
+  font-size: 14.08px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Choice card */
+
+.pc-consent-invite__card,
+.pc-consent-invite__panel {
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--pc-consent-radius);
+}
+
+.pc-consent-invite__card {
+  overflow: hidden;
+}
+
+.pc-consent-invite__purposes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* float + full width keeps the legend inside the fieldset's box on every engine */
+.pc-consent-invite__card-title {
+  float: left;
+  width: 100%;
+  padding: 21.6px 24px 0;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 18.4px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__hint {
+  clear: both;
+  margin: 0;
+  padding: 4.8px 24px 16px;
+  font-size: 14.4px;
+  color: var(--pc-shell-muted);
+}
+
+.pc-consent-invite__purpose-list {
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-consent-invite__purpose {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14.4px;
+  align-items: start;
+  padding: 16px 24px;
+  cursor: pointer;
+  transition: background-color var(--pc-shell-motion-fast);
+}
+
+.pc-consent-invite__purpose + .pc-consent-invite__purpose {
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-consent-invite__purpose:hover {
+  background: color-mix(in oklab, var(--pc-shell-teal) 4%, transparent);
+}
+
+.pc-consent-invite__purpose--on,
+.pc-consent-invite__purpose--on:hover {
+  background: var(--pc-shell-teal-soft);
+}
+
+.pc-consent-invite__purpose:has(input:focus-visible) {
+  outline: 2px solid var(--pc-shell-teal);
+  outline-offset: -2px;
+}
+
+.pc-consent-invite__purposes:disabled .pc-consent-invite__purpose {
+  cursor: default;
+}
+
+.pc-consent-invite__purposes:disabled .pc-consent-invite__purpose:hover {
+  background: transparent;
+}
+
+.pc-consent-invite__purposes:disabled .pc-consent-invite__purpose--on {
+  background: var(--pc-shell-teal-soft);
+}
+
+.pc-shell .pc-consent-invite__check {
+  width: 18.4px;
+  height: 18.4px;
+  margin: 2.4px 0 0;
+  accent-color: var(--pc-shell-teal);
+  cursor: inherit;
+}
+
+.pc-shell .pc-consent-invite__check:focus-visible {
+  outline: none;
+}
+
+.pc-consent-invite__purpose-body {
+  display: grid;
+  gap: 3.2px;
+}
+
+.pc-consent-invite__purpose-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5.6px 9.6px;
+}
+
+.pc-consent-invite__purpose-label {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 15.68px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__purpose-desc {
+  font-size: 14.4px;
+  line-height: 1.5;
+  color: var(--pc-shell-muted);
+}
+
+/* One finalidad: its switch, then each sensitive dato asked apart, indented under it */
+
+.pc-consent-invite__finalidad + .pc-consent-invite__finalidad {
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-consent-invite__purpose--done {
+  cursor: default;
+  background: color-mix(in oklab, var(--pc-consent-ok) 9%, transparent);
+}
+
+.pc-consent-invite__done-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18.4px;
+  height: 18.4px;
+  margin-top: 2.4px;
+  border-radius: 50%;
+  background: var(--pc-consent-ok);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pc-consent-invite__purpose--done a {
+  color: var(--pc-shell-teal);
+  text-decoration: underline;
+}
+
+.pc-consent-invite__all-done {
+  margin: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--pc-shell-border-soft);
+  font-size: 14.4px;
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__purpose--nested {
+  padding-left: 56.8px;
+}
+
+.pc-consent-invite__purpose + .pc-consent-invite__purpose--nested {
+  border-top: 1px dashed var(--pc-shell-border-soft);
+}
+
+.pc-consent-invite__purpose--nested:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pc-consent-invite__purpose-hint {
+  margin: 0;
+  padding: 0 24px 12px 56.8px;
+  font-size: 13.6px;
+  color: color-mix(in oklab, var(--pc-consent-caution) 55%, var(--pc-shell-text));
+}
+
+.pc-consent-invite__purpose-datos {
+  font-size: 14.4px;
+  line-height: 1.5;
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__sensitive {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.6px;
+  padding: 1.92px 8px;
+  border-radius: 999px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.56px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--pc-consent-caution) 55%, var(--pc-shell-text));
+  background: color-mix(in oklab, var(--pc-consent-caution) 16%, var(--pc-shell-card-bg));
+  border: 1px solid color-mix(in oklab, var(--pc-consent-caution) 40%, var(--pc-shell-card-bg));
+}
+
+.pc-consent-invite__sensitive::before {
+  content: "";
+  width: 6.4px;
+  height: 6.4px;
+  border-radius: 50%;
+  background: var(--pc-consent-caution);
+}
+
+/* Small uppercase section label, shared by the annexes and the notice */
+
+.pc-consent-invite__subtitle {
+  margin: 0 0 12px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 11.2px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pc-shell-muted);
+}
+
+/* Annexes */
+
+.pc-consent-invite__documents {
+  padding: 17.6px 24px 20px;
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-consent-invite__document-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pc-shell .pc-consent-invite__document {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9.6px;
+  padding: 8px 13.6px;
+  border: 1px solid var(--pc-shell-border);
+  border-radius: 8px;
+  background: var(--pc-shell-bg);
+  font-size: 14.08px;
+  text-align: left;
+  transition: border-color var(--pc-shell-motion-fast), background-color var(--pc-shell-motion-fast);
+}
+
+.pc-shell .pc-consent-invite__document:hover {
+  border-color: var(--pc-shell-teal);
+}
+
+.pc-shell .pc-consent-invite__document:focus-visible {
+  outline: 2px solid var(--pc-shell-teal);
+  outline-offset: 2px;
+}
+
+.pc-consent-invite__document-title {
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__document-action {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+  white-space: nowrap;
+}
+
+/* Decision row and code step share the card's footer */
+
+.pc-consent-invite__decide,
+.pc-consent-invite__code {
+  padding: 20px 24px 22.4px;
+  border-top: 1px solid var(--pc-shell-border);
+  background: color-mix(in oklab, var(--pc-shell-bg) 55%, var(--pc-shell-card-bg));
+}
+
+.pc-consent-invite__code {
+  animation: pc-view-fade-in 0.25s ease-out both;
+}
+
+.pc-consent-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-shell .pc-consent-invite__actions .pc-btn-primary,
+.pc-shell .pc-consent-invite__actions .pc-btn-secondary {
+  font-size: 14.08px;
+  padding: 12px 21.6px;
+}
+
+.pc-shell .pc-consent-invite__actions :is(.pc-btn-primary, .pc-btn-secondary):focus-visible,
+.pc-shell .pc-consent-invite__resend:focus-visible,
+.pc-consent-invite__exits :is(a, button):focus-visible {
+  outline: 2px solid var(--pc-shell-teal);
+  outline-offset: 2px;
+}
+
+.pc-shell .pc-consent-invite__grant {
+  gap: 0.3em;
+}
+
+.pc-consent-invite__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.pc-consent-invite__error {
+  margin: 9.6px 0 0;
+  font-size: 13.6px;
+  line-height: 1.45;
+}
+
+.pc-consent-invite__code-lead {
+  margin: 0 0 16px;
+  font-size: 15.2px;
+  line-height: 1.5;
+  color: var(--pc-shell-text);
+  overflow-wrap: anywhere;
+}
+
+.pc-consent-invite__code-field {
+  margin-bottom: 17.6px;
+}
+
+.pc-shell .pc-consent-invite__code-input {
+  width: 100%;
+  max-width: 224px;
+  padding: 9.6px 14.4px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 26.4px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+  scroll-margin: 96px;
+}
+
+.pc-shell .pc-consent-invite__resend {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 13.6px;
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--pc-shell-teal) 40%, transparent);
+  text-underline-offset: 0.2em;
+  padding: 8px 4px;
+}
+
+.pc-shell .pc-consent-invite__resend:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The sealed notice: rendered in full, only typeset here */
+
+.pc-consent-invite__document-section {
+  margin-top: clamp(40px, 6vw, 56px);
+  container-type: inline-size;
+}
+
+.pc-consent-invite__notice {
+  padding: clamp(20px, 4vw, 32px) clamp(17.6px, 4vw, 36px);
+  border: 1px solid var(--pc-shell-border-soft);
+  border-radius: var(--pc-consent-radius);
+  background: color-mix(in oklab, var(--pc-shell-surface) 60%, var(--pc-shell-bg));
+  font-size: 15.2px;
+  line-height: 1.65;
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__notice > * {
+  max-width: 65ch;
+}
+
+.pc-consent-invite__notice h2 {
+  margin: 0 0 12px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 19.2px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.pc-consent-invite__notice h3 {
+  margin: 25.6px 0 6.4px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 11.2px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--pc-shell-muted);
+}
+
+.pc-consent-invite__notice h4 {
+  margin: 16px 0 4.8px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 14.4px;
+  font-weight: 600;
+}
+
+.pc-consent-invite__notice p {
+  margin: 0 0 11.2px;
+  text-wrap: pretty;
+}
+
+.pc-consent-invite__notice ul,
+.pc-consent-invite__notice ol {
+  margin: 0 0 11.2px;
+  padding-left: 18.4px;
+}
+
+.pc-consent-invite__notice li + li {
+  margin-top: 4px;
+}
+
+.pc-consent-invite__notice li::marker {
+  color: var(--pc-shell-muted);
+}
+
+.pc-consent-invite__notice a {
+  color: var(--pc-shell-teal);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* The trailing "Versión N" line closes the document */
+.pc-consent-invite__notice > p:last-child {
+  margin: 24px 0 0;
+  padding-top: 14.4px;
+  border-top: 1px solid var(--pc-shell-border-soft);
+  font-size: 12.8px;
+  color: var(--pc-shell-muted);
+  font-variant-numeric: tabular-nums;
+  max-width: none;
+}
+
+/* Wide enough: section headings sit in a margin column beside their text, the
+   way printed legal notices are set. Pure placement — every node stays visible
+   and in source order. */
+@container (min-width: 608px) {
+  .pc-consent-invite__notice {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .pc-consent-invite__notice > * {
+    grid-column: 2;
+  }
+  .pc-consent-invite__notice > h2,
+  .pc-consent-invite__notice > p:not(h3 ~ p),
+  .pc-consent-invite__notice > p:last-child {
+    grid-column: 1 / -1;
+  }
+  .pc-consent-invite__notice > h3 {
+    grid-column: 1;
+    margin: 20px 0 0;
+    padding-top: 4.8px;
+  }
+  .pc-consent-invite__notice > h3 + * {
+    margin-top: 20px;
+  }
+}
+
+/* Receipt and terminal states */
+
+.pc-consent-invite__panel {
+  padding: clamp(24px, 5vw, 36px);
+}
+
+.pc-consent-invite__panel-title {
+  margin: 0 0 12px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: clamp(23.2px, 4vw, 29.6px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--pc-shell-text);
+}
+
+.pc-consent-invite__panel-text {
+  margin: 0 0 16px;
+  font-size: 15.68px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pc-consent-invite__granted {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7.2px;
+}
+
+.pc-consent-invite__granted li {
+  display: grid;
+  grid-template-columns: 17.6px minmax(0, 1fr);
+  gap: 8px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 15.2px;
+  font-weight: 600;
+}
+
+.pc-consent-invite__granted li::before {
+  content: "✓";
+  color: var(--pc-shell-teal);
+}
+
+.pc-consent-invite__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin: 0 0 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--pc-shell-border-soft);
+  border-bottom: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-consent-invite__facts dt {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 10.56px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pc-shell-muted);
+}
+
+.pc-consent-invite__facts dd {
+  margin: 3.2px 0 0;
+  font-size: 15.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-consent-invite__exits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin: 20px 0 0;
+}
+
+.pc-consent-invite__exits a {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 14.08px;
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--pc-shell-teal) 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.pc-consent-invite__exits a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 640px) {
+  .pc-consent-invite__card-title {
+    padding: 18.4px 17.6px 0;
+  }
+  .pc-consent-invite__hint {
+    padding: 4.8px 17.6px 14.4px;
+  }
+  .pc-consent-invite__purpose {
+    padding: 15.2px 17.6px;
+  }
+  .pc-consent-invite__documents,
+  .pc-consent-invite__decide,
+  .pc-consent-invite__code {
+    padding-left: 17.6px;
+    padding-right: 17.6px;
+  }
+  .pc-consent-invite__decide .pc-consent-invite__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pc-shell .pc-consent-invite__code-input {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-shell-view--consent,
+  .pc-consent-invite__code {
+    animation: none;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/*  Mis consentimientos: email → code → one card per formulario.  */
+/*  Same visual language as the invitation page.                  */
+/* ────────────────────────────────────────────────────────────── */
+
+.pc-shell-view--my-consents {
+  --pc-my-consents-radius: 14px;
+  max-width: 704px;
+  margin: 0 auto;
+  animation: pc-view-fade-in 0.25s ease-out both;
+}
+
+.pc-my-consents__header {
+  margin-bottom: clamp(24px, 4vw, 36px);
+}
+
+.pc-my-consents__title {
+  margin-bottom: 0;
+}
+
+.pc-my-consents__card {
+  background: var(--pc-shell-card-bg);
+  border: 1px solid var(--pc-shell-border);
+  border-radius: var(--pc-my-consents-radius);
+}
+
+.pc-my-consents__step {
+  padding: 24px;
+}
+
+.pc-my-consents__lead {
+  margin: 0 0 20px;
+  font-size: 15.2px;
+  line-height: 1.5;
+  color: var(--pc-shell-text);
+  overflow-wrap: anywhere;
+}
+
+.pc-my-consents__step .pc-field {
+  margin-bottom: 17.6px;
+}
+
+.pc-shell .pc-my-consents__code-input {
+  width: 100%;
+  max-width: 224px;
+  padding: 9.6px 14.4px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 26.4px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-my-consents__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-shell .pc-my-consents__actions :is(.pc-btn-primary, .pc-btn-secondary) {
+  font-size: 14.08px;
+  padding: 12px 21.6px;
+}
+
+.pc-shell .pc-my-consents__text-btn {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 13.6px;
+  font-weight: 600;
+  color: var(--pc-shell-teal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--pc-shell-teal) 40%, transparent);
+  text-underline-offset: 0.2em;
+  padding: 8px 4px;
+}
+
+.pc-shell .pc-my-consents__text-btn:hover {
+  text-decoration-color: currentColor;
+}
+
+.pc-shell .pc-my-consents :is(button, a):focus-visible {
+  outline: 2px solid var(--pc-shell-teal);
+  outline-offset: 2px;
+}
+
+.pc-my-consents__error {
+  margin: 9.6px 0 0;
+  font-size: 13.6px;
+  line-height: 1.45;
+}
+
+.pc-my-consents__notice {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--pc-shell-teal-soft);
+  color: var(--pc-shell-text);
+  font-size: 14.4px;
+  line-height: 1.5;
+}
+
+.pc-my-consents__step .pc-my-consents__notice {
+  margin-top: -4px;
+}
+
+.pc-my-consents__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pc-my-consents__meta {
+  margin: 0;
+  color: var(--pc-shell-muted);
+  font-size: 14.08px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pc-my-consents__empty {
+  margin: 0;
+  padding: 24px;
+  color: var(--pc-shell-muted);
+  font-size: 15.2px;
+}
+
+.pc-my-consents__consent {
+  overflow: hidden;
+}
+
+.pc-my-consents__consent + .pc-my-consents__consent {
+  margin-top: 16px;
+}
+
+.pc-my-consents__consent-head {
+  padding: 20px 24px 16px;
+}
+
+.pc-my-consents__consent-title {
+  margin: 0 0 4.8px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 18.4px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--pc-shell-text);
+}
+
+.pc-my-consents__purposes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-my-consents__purpose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 14.4px;
+  padding: 14.4px 24px;
+}
+
+.pc-my-consents__purpose + .pc-my-consents__purpose {
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-my-consents__purpose-label {
+  font-family: var(--pc-shell-heading-font);
+  font-size: 15.68px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--pc-shell-text);
+}
+
+.pc-my-consents__purpose--revoked .pc-my-consents__purpose-label,
+.pc-my-consents__purpose--expired .pc-my-consents__purpose-label {
+  color: var(--pc-shell-muted);
+  font-weight: 500;
+}
+
+/* A finalidad's datos under its name; a sensitive dato, withdrawable alone, indented under it */
+
+.pc-my-consents__purpose-datos {
+  display: block;
+  margin-top: 3.2px;
+  font-family: inherit;
+  font-size: 14.4px;
+  font-weight: 400;
+  color: var(--pc-shell-muted);
+}
+
+.pc-my-consents__purpose--nested {
+  padding-left: 48px;
+}
+
+.pc-my-consents__purpose--nested .pc-my-consents__purpose-label {
+  font-size: 14.4px;
+  font-weight: 500;
+}
+
+.pc-my-consents__status {
+  justify-self: start;
+  padding: 1.92px 9.6px;
+  border-radius: 999px;
+  font-family: var(--pc-shell-heading-font);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--pc-shell-muted);
+  background: color-mix(in oklab, var(--pc-shell-muted) 12%, var(--pc-shell-card-bg));
+}
+
+.pc-my-consents__status--active {
+  color: color-mix(in oklab, var(--pc-shell-teal) 70%, var(--pc-shell-text));
+  background: var(--pc-shell-teal-soft);
+}
+
+.pc-my-consents__status--needs_reconsent {
+  color: color-mix(in oklab, oklch(0.66 0.14 62) 55%, var(--pc-shell-text));
+  background: color-mix(in oklab, oklch(0.66 0.14 62) 16%, var(--pc-shell-card-bg));
+}
+
+.pc-shell .pc-my-consents__withdraw {
+  font-size: 13.6px;
+  padding: 6.4px 14.4px;
+}
+
+.pc-my-consents__consent > .pc-my-consents__actions {
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--pc-shell-border-soft);
+}
+
+.pc-my-consents__confirm {
+  padding: 18px 24px 20px;
+  border-top: 1px solid var(--pc-shell-border);
+  background: color-mix(in oklab, var(--pc-shell-bg) 55%, var(--pc-shell-card-bg));
+  animation: pc-view-fade-in 0.2s ease-out both;
+}
+
+.pc-my-consents__confirm-text {
+  margin: 0 0 14.4px;
+  font-size: 15.2px;
+  line-height: 1.5;
+  color: var(--pc-shell-text);
+}
+
+.pc-my-consents__consent > .pc-my-consents__error {
+  margin: 0;
+  padding: 0 24px 16px;
+}
+
+@media (max-width: 480px) {
+  .pc-my-consents__purpose {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pc-my-consents__purpose-label {
+    grid-column: 1 / -1;
+  }
+  .pc-my-consents__step .pc-my-consents__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pc-shell .pc-my-consents__code-input {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-shell-view--my-consents,
+  .pc-my-consents__confirm {
+    animation: none;
+  }
+}

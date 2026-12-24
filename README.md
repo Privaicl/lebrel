@@ -53,6 +53,14 @@ al ponerles esos nombres). Si no coinciden, Lebrel no toma ninguna tarea.
 Para conectarlo: en Privai, Integraciones > Workers > Nuevo worker, y guardar su clave en el secreto
 `PRIVAI_AGENT_KEY` del Worker `lebrel`.
 
+## Centro de privacidad
+
+`centro-privacidad/sitio` es una copia del diseño publicado en privacidad.lebrel.cl («Archivos propios»
+en Privai) y de `banner.css`, el estilo del banner de cookies. Cambiar estos archivos no cambia nada en
+línea: hay que subirlos al borrador del centro en Privai y publicarlo allí.
+
+Para verlo en el computador: `node centro-privacidad/vista-previa.mjs <enlace de vista previa de Privai>`.
+
 ## Cómo probarlo
 
 Una persona puede cambiar el código y ver cómo cambia el RAT en Veil antes de hacer merge.
