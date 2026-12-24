@@ -50,20 +50,20 @@ describe('página', () => {
     )
   })
 
-  it('el banner usa la cookie de .lebrel.cl solo en lebrel.cl y sus subdominios', async () => {
+  it('carga el banner y el centro de privacidad publicados en Privai', async () => {
     const html = await get('/')
     const script = html.match(/<script>([\s\S]*?window\.privaiConfig[\s\S]*?)<\/script>/)?.[1] ?? ''
-    const config = (hostname: string) => {
-      const window: { privaiConfig?: Record<string, unknown> } = {}
-      new Function('window', 'location', script)(window, { hostname })
-      return window.privaiConfig ?? {}
-    }
-    expect(config('lebrel.cl').cookieDomain).toBe('.lebrel.cl')
-    expect(config('www.lebrel.cl').cookieDomain).toBe('.lebrel.cl')
-    for (const host of ['lebrel.privai-demo.workers.dev', 'localhost', 'notlebrel.cl']) {
-      expect(config(host)).not.toHaveProperty('cookieDomain')
-    }
-    expect(config('lebrel.cl').deploymentId).toBe('0c1691ab-13e5-453e-b365-641e012ecff1')
+    const window: { privaiConfig?: Record<string, unknown> } = {}
+    new Function('window', script)(window)
+    expect(window.privaiConfig).toEqual({
+      file_config_url: 'https://cdn.privai.cl/configs/5fd2b100-a6ec-444c-bc86-3e2ecb7638a6/config.json',
+      privacyCenterMode: 'widget',
+    })
+    expect(html).toContain(
+      '<script src="https://cdn.privai.cl/base/privacy-center-widget/privacy-center-widget.auto.js" defer></script>',
+    )
+    expect(html).not.toContain('cookie-banner.auto.js')
+    expect(html).not.toContain('api.v2.privai.cl')
   })
 
   it('cada cookie no esencial queda bloqueada hasta que se acepta su categoría en el banner', async () => {
